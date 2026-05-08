@@ -1,0 +1,486 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:transparent;color:var(--color-text-primary);font-size:14px}
+.app{max-width:900px;margin:0 auto;padding:1rem 0}
+.tabs{display:flex;gap:4px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.5rem}
+.tab{padding:8px 16px;cursor:pointer;border-radius:var(--border-radius-md) var(--border-radius-md) 0 0;font-size:13px;font-weight:500;color:var(--color-text-secondary);border:none;background:none;border-bottom:2px solid transparent;transition:all 0.15s}
+.tab.active{color:var(--color-text-primary);border-bottom:2px solid #1D9E75}
+.tab:hover{color:var(--color-text-primary)}
+.page{display:none}.page.active{display:block}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.05em}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:12px;color:var(--color-text-secondary);font-weight:500}
+input,select,textarea{width:100%;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:13px;font-family:var(--font-sans)}
+textarea{resize:vertical;min-height:80px}
+.percent-input{display:flex;align-items:center;gap:8px}
+.percent-input input{flex:1}
+.percent-display{font-size:20px;font-weight:500;color:#1D9E75;min-width:48px;text-align:right}
+.slider-bar{position:relative;height:6px;background:var(--color-background-secondary);border-radius:3px;border:0.5px solid var(--color-border-tertiary);margin:4px 0 8px}
+.slider-fill{position:absolute;left:0;top:0;height:100%;background:#1D9E75;border-radius:3px;transition:width 0.2s}
+input[type=range]{-webkit-appearance:none;appearance:none;height:6px;background:transparent;outline:none;padding:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:#1D9E75;cursor:pointer;border:2px solid var(--color-background-primary);box-shadow:0 0 0 1px #1D9E75}
+.upload-zone{border:1.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:2rem;text-align:center;cursor:pointer;transition:all 0.15s;margin-bottom:12px}
+.upload-zone:hover{border-color:#1D9E75;background:var(--color-background-secondary)}
+.upload-zone i{font-size:28px;color:var(--color-text-secondary);margin-bottom:8px;display:block}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:8px}
+.photo-item{position:relative;aspect-ratio:1;border-radius:var(--border-radius-md);overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.photo-item img{width:100%;height:100%;object-fit:cover}
+.photo-del{position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.6);color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;line-height:1}
+.btn{padding:9px 20px;border-radius:var(--border-radius-md);cursor:pointer;font-size:13px;font-weight:500;font-family:var(--font-sans);transition:all 0.15s;border:0.5px solid var(--color-border-secondary)}
+.btn-primary{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.btn-primary:hover{background:#0F6E56}
+.btn-secondary{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.btn-secondary:hover{background:var(--color-background-tertiary)}
+.btn-row{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem}
+.report-list{display:flex;flex-direction:column;gap:8px}
+.report-item{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:12px 1rem;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);cursor:pointer;transition:border-color 0.15s}
+.report-item:hover{border-color:var(--color-border-primary)}
+.ri-date{font-size:11px;color:var(--color-text-secondary);white-space:nowrap}
+.ri-title{font-size:13px;font-weight:500}
+.ri-sub{font-size:12px;color:var(--color-text-secondary)}
+.badge{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:500}
+.badge-done{background:#E1F5EE;color:#0F6E56}
+.badge-warn{background:#FAEEDA;color:#854F0B}
+.badge-info{background:#E6F1FB;color:#185FA5}
+.progress-ring{display:flex;align-items:center;gap:6px}
+.ring{width:36px;height:36px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem}
+.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;text-align:center}
+.stat-val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.stat-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.chart-wrap{position:relative;height:300px}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);padding:1.5rem;width:min(600px,96vw);max-height:80vh;overflow-y:auto;border:0.5px solid var(--color-border-tertiary)}
+.modal-title{font-size:16px;font-weight:500;margin-bottom:1rem}
+.modal-close{float:right;background:none;border:none;cursor:pointer;font-size:18px;color:var(--color-text-secondary);line-height:1}
+.detail-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+.detail-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary)}
+.ai-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;font-size:13px;line-height:1.7;color:var(--color-text-secondary);margin-top:8px;border-left:3px solid #1D9E75}
+.ai-loading{display:flex;align-items:center;gap:8px;color:var(--color-text-secondary);font-size:13px}
+.dot-anim span{display:inline-block;animation:bounce 0.8s infinite;animation-delay:calc(var(--i)*0.15s)}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
+.section-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.06em;margin:1rem 0 6px}
+hr{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:12px 0}
+input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.5rem">
+    <div style="width:40px;height:40px;background:#1D9E75;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center">
+      <i class="ti ti-building-factory" style="font-size:20px;color:#fff" aria-hidden="true"></i>
+    </div>
+    <div>
+      <div style="font-size:16px;font-weight:500">ระบบรายงานความก้าวหน้างานก่อสร้าง</div>
+      <div style="font-size:12px;color:var(--color-text-secondary)">การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.)</div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('submit')"><i class="ti ti-send" aria-hidden="true"></i> ส่งรายงาน</button>
+    <button class="tab" onclick="switchTab('dashboard')"><i class="ti ti-chart-line" aria-hidden="true"></i> แดชบอร์ด</button>
+    <button class="tab" onclick="switchTab('history')"><i class="ti ti-history" aria-hidden="true"></i> ประวัติรายงาน</button>
+  </div>
+
+  <!-- PAGE: SUBMIT -->
+  <div class="page active" id="page-submit">
+    <div class="card">
+      <div class="card-title">ข้อมูลโครงการ</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>ชื่อโครงการ</label>
+          <select id="inp-project">
+            <option>โครงการก่อสร้างสายส่ง 500 kV ระยอง-ชลบุรี</option>
+            <option>โครงการก่อสร้างสถานีไฟฟ้าแรงสูง บางปะอิน</option>
+            <option>โครงการโรงไฟฟ้าพลังน้ำเขื่อนภูมิพล ปรับปรุง</option>
+            <option>โครงการก่อสร้างสายส่ง 230 kV เชียงใหม่-ลำปาง</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>สัญญาที่ / Contract No.</label>
+          <input id="inp-contract" placeholder="เช่น กฟผ.-ก1-67-001" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>วันที่รายงาน</label>
+          <input type="date" id="inp-date" />
+        </div>
+        <div class="form-group">
+          <label>ผู้รายงาน</label>
+          <input id="inp-reporter" placeholder="ชื่อ-นามสกุล / ตำแหน่ง" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">ความก้าวหน้า</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+        <div>
+          <div class="form-group" style="margin-bottom:8px">
+            <label>ผลงานสะสม (Actual %)</label>
+          </div>
+          <div class="percent-input">
+            <input type="range" id="actual-slider" min="0" max="100" value="42" oninput="updateSlider('actual')" style="width:100%">
+            <div class="percent-display" id="actual-val">42%</div>
+          </div>
+          <div class="slider-bar"><div class="slider-fill" id="actual-fill" style="width:42%"></div></div>
+        </div>
+        <div>
+          <div class="form-group" style="margin-bottom:8px">
+            <label>แผนงานสะสม (Plan %)</label>
+          </div>
+          <div class="percent-input">
+            <input type="range" id="plan-slider" min="0" max="100" value="50" oninput="updateSlider('plan')" style="width:100%">
+            <div class="percent-display" id="plan-val" style="color:#378ADD">50%</div>
+          </div>
+          <div class="slider-bar"><div class="slider-fill" id="plan-fill" style="width:50%;background:#378ADD"></div></div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
+        <span style="font-size:13px;color:var(--color-text-secondary)">ความเบี่ยงเบน:</span>
+        <span id="deviation-badge" class="badge badge-warn">-8%</span>
+      </div>
+      <hr>
+      <div class="form-group">
+        <label>งานที่ดำเนินการในช่วงนี้</label>
+        <textarea id="inp-work" placeholder="อธิบายงานที่ดำเนินการ เช่น วางเสาไฟฟ้าแรงสูง, ดึงสายไฟ, ก่อสร้างฐานราก..."></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>ปัญหาและอุปสรรค</label>
+          <textarea id="inp-issues" placeholder="ระบุปัญหาที่พบ (ถ้ามี)" style="min-height:60px"></textarea>
+        </div>
+        <div class="form-group">
+          <label>แนวทางแก้ไข / แผนงานต่อไป</label>
+          <textarea id="inp-plan" placeholder="แผนงานสัปดาห์หน้า..." style="min-height:60px"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">รูปถ่ายประกอบ</div>
+      <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+        <i class="ti ti-photo-up" aria-hidden="true"></i>
+        <div style="font-weight:500;margin-bottom:4px">คลิกเพื่อเลือกรูปภาพ</div>
+        <div style="font-size:12px;color:var(--color-text-secondary)">รองรับ JPG, PNG ได้หลายรูป</div>
+      </div>
+      <input type="file" id="file-input" multiple accept="image/*" onchange="handlePhotos(this)">
+      <div class="photo-grid" id="photo-grid"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="clearForm()">ล้างข้อมูล</button>
+      <button class="btn btn-primary" onclick="submitReport()"><i class="ti ti-send" aria-hidden="true"></i> ส่งรายงาน</button>
+    </div>
+  </div>
+
+  <!-- PAGE: DASHBOARD -->
+  <div class="page" id="page-dashboard">
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-val" id="st-total">5</div><div class="stat-lbl">รายงานทั้งหมด</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#1D9E75" id="st-avg">51%</div><div class="stat-lbl">ผลงานเฉลี่ย</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#BA7517" id="st-behind">2</div><div class="stat-lbl">โครงการล่าช้า</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:#185FA5" id="st-photos">12</div><div class="stat-lbl">รูปถ่ายทั้งหมด</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">S-Curve — ความก้าวหน้าสะสม</div>
+      <div class="chart-wrap"><canvas id="scurve-chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title">ความก้าวหน้าแต่ละโครงการ</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="bar-chart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- PAGE: HISTORY -->
+  <div class="page" id="page-history">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+      <button class="btn btn-primary" onclick="generatePDFReport()"><i class="ti ti-file-text" aria-hidden="true"></i> สร้างรายงาน PDF</button>
+    </div>
+    <div class="report-list" id="report-list"></div>
+  </div>
+</div>
+
+<!-- MODAL DETAIL -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title" id="modal-title">รายละเอียดรายงาน</div>
+    <div id="modal-body"></div>
+    <hr style="margin:1rem 0">
+    <div class="section-label">สรุปโดย AI อัตโนมัติ</div>
+    <div id="ai-summary-box"></div>
+  </div>
+</div>
+
+<!-- MODAL PDF -->
+<div class="modal-overlay" id="pdf-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('pdf-modal').classList.remove('open')">✕</button>
+    <div class="modal-title">รายงานความก้าวหน้างานก่อสร้าง</div>
+    <div id="pdf-content" style="font-size:13px;line-height:1.8"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="printReport()"><i class="ti ti-printer" aria-hidden="true"></i> พิมพ์ / บันทึก PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+let photos = [];
+let reports = [
+  {id:1,project:'โครงการก่อสร้างสายส่ง 500 kV ระยอง-ชลบุรี',contract:'กฟผ.-ก1-67-001',date:'2025-01-15',reporter:'นายสมชาย วงศ์ดี',actual:35,plan:38,work:'ติดตั้งเสาไฟฟ้าแรงสูงช่วง กม.0-15 จำนวน 45 ต้น',issues:'ฝนตกทำให้งานล่าช้า 3 วัน',nextPlan:'ดำเนินการ กม.15-25',photos:[]},
+  {id:2,project:'โครงการก่อสร้างสายส่ง 500 kV ระยอง-ชลบุรี',contract:'กฟผ.-ก1-67-001',date:'2025-02-15',reporter:'นายสมชาย วงศ์ดี',actual:42,plan:50,work:'ดึงสายไฟ 500 kV ช่วง กม.0-20 เสร็จแล้ว',issues:'เครื่องจักรขัดข้อง 2 วัน',nextPlan:'ดึงสายช่วง กม.20-35',photos:[]},
+  {id:3,project:'โครงการก่อสร้างสถานีไฟฟ้าแรงสูง บางปะอิน',contract:'กฟผ.-ก2-67-002',date:'2025-02-10',reporter:'นางสาวพิมพ์ใจ รัตนะ',actual:68,plan:65,work:'ติดตั้ง Transformer หลัก เสร็จสิ้น',issues:'ไม่มี',nextPlan:'ทดสอบระบบ Protection',photos:[]},
+  {id:4,project:'โครงการโรงไฟฟ้าพลังน้ำเขื่อนภูมิพล ปรับปรุง',contract:'กฟผ.-ก3-67-003',date:'2025-02-20',reporter:'นายวิชัย บุญมาก',actual:55,plan:60,work:'ปรับปรุง Turbine เครื่องที่ 1-2',issues:'ชิ้นส่วนอะไหล่นำเข้าล่าช้า',nextPlan:'ปรับปรุง Turbine เครื่องที่ 3-4',photos:[]},
+  {id:5,project:'โครงการก่อสร้างสายส่ง 230 kV เชียงใหม่-ลำปาง',contract:'กฟผ.-ก4-67-004',date:'2025-02-25',reporter:'นายประยุทธ นาวา',actual:20,plan:30,work:'สำรวจแนวสายส่งและออกแบบ',issues:'ปัญหาการเข้าพื้นที่บางแปลง',nextPlan:'เจรจาเวนคืนที่ดิน',photos:[]},
+];
+let nextId = 6;
+
+document.getElementById('inp-date').valueAsDate = new Date();
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((el,i)=>{
+    const tabs=['submit','dashboard','history'];
+    el.classList.toggle('active',tabs[i]===t);
+  });
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+t).classList.add('active');
+  if(t==='dashboard')renderCharts();
+  if(t==='history')renderHistory();
+}
+
+function updateSlider(type){
+  const v = document.getElementById(type+'-slider').value;
+  document.getElementById(type+'-val').textContent = v+'%';
+  document.getElementById(type+'-fill').style.width = v+'%';
+  updateDeviation();
+}
+
+function updateDeviation(){
+  const a = +document.getElementById('actual-slider').value;
+  const p = +document.getElementById('plan-slider').value;
+  const d = a - p;
+  const el = document.getElementById('deviation-badge');
+  el.textContent = (d>=0?'+':'')+d+'%';
+  el.className = 'badge '+(d>=0?'badge-done':'badge-warn');
+}
+
+function handlePhotos(input){
+  const files = Array.from(input.files);
+  files.forEach(f=>{
+    const reader = new FileReader();
+    reader.onload = e=>{
+      photos.push({url:e.target.result,name:f.name});
+      renderPhotoGrid();
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function renderPhotoGrid(){
+  const g = document.getElementById('photo-grid');
+  g.innerHTML = photos.map((p,i)=>`
+    <div class="photo-item">
+      <img src="${p.url}" alt="รูปที่ ${i+1}">
+      <button class="photo-del" onclick="removePhoto(${i})">✕</button>
+    </div>`).join('');
+}
+
+function removePhoto(i){photos.splice(i,1);renderPhotoGrid();}
+
+function submitReport(){
+  const project = document.getElementById('inp-project').value;
+  const contract = document.getElementById('inp-contract').value;
+  const date = document.getElementById('inp-date').value;
+  const reporter = document.getElementById('inp-reporter').value;
+  const actual = +document.getElementById('actual-slider').value;
+  const plan = +document.getElementById('plan-slider').value;
+  const work = document.getElementById('inp-work').value;
+  const issues = document.getElementById('inp-issues').value;
+  const nextPlan = document.getElementById('inp-plan').value;
+  if(!reporter||!work){alert('กรุณากรอกผู้รายงานและงานที่ดำเนินการ');return;}
+  reports.unshift({id:nextId++,project,contract,date,reporter,actual,plan,work,issues,nextPlan,photos:[...photos]});
+  clearForm();
+  alert('✅ ส่งรายงานเรียบร้อยแล้ว');
+  switchTab('history');
+}
+
+function clearForm(){
+  document.getElementById('inp-contract').value='';
+  document.getElementById('inp-reporter').value='';
+  document.getElementById('inp-work').value='';
+  document.getElementById('inp-issues').value='';
+  document.getElementById('inp-plan').value='';
+  photos=[];renderPhotoGrid();
+}
+
+function renderHistory(){
+  const list = document.getElementById('report-list');
+  list.innerHTML = reports.map(r=>{
+    const d = r.actual-r.plan;
+    const badge = d>=0?`<span class="badge badge-done">+${d}%</span>`:`<span class="badge badge-warn">${d}%</span>`;
+    const pct = Math.round(r.actual);
+    const circ = `<svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="var(--color-border-tertiary)" stroke-width="3"/><circle cx="18" cy="18" r="14" fill="none" stroke="#1D9E75" stroke-width="3" stroke-dasharray="${Math.round(pct*0.879)} 87.9" stroke-linecap="round" transform="rotate(-90 18 18)"/><text x="18" y="22" text-anchor="middle" font-size="8" fill="var(--color-text-primary)" font-weight="500">${pct}%</text></svg>`;
+    const dt = r.date?r.date.split('-').reverse().join('/'):'';
+    return `<div class="report-item" onclick="openDetail(${r.id})">
+      <div class="progress-ring">${circ}</div>
+      <div><div class="ri-title">${r.project}</div><div class="ri-sub">${r.reporter} · ${dt}</div></div>
+      ${badge}
+      <span class="badge badge-info">${r.photos.length} รูป</span>
+    </div>`;
+  }).join('');
+  updateStats();
+}
+
+function updateStats(){
+  document.getElementById('st-total').textContent = reports.length;
+  const avg = reports.reduce((s,r)=>s+r.actual,0)/reports.length;
+  document.getElementById('st-avg').textContent = Math.round(avg)+'%';
+  document.getElementById('st-behind').textContent = reports.filter(r=>r.actual<r.plan).length;
+  document.getElementById('st-photos').textContent = reports.reduce((s,r)=>s+r.photos.length,0);
+}
+
+let scurveChart, barChart;
+function renderCharts(){
+  updateStats();
+  const labels = reports.map(r=>r.date?r.date.split('-').slice(1).reverse().join('/'):'-').reverse();
+  const actuals = reports.map(r=>r.actual).reverse();
+  const plans = reports.map(r=>r.plan).reverse();
+
+  if(scurveChart) scurveChart.destroy();
+  scurveChart = new Chart(document.getElementById('scurve-chart'),{
+    type:'line',
+    data:{labels,datasets:[
+      {label:'ผลงานจริง (Actual)',data:actuals,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.08)',fill:true,tension:0.4,pointBackgroundColor:'#1D9E75',pointRadius:4},
+      {label:'แผนงาน (Plan)',data:plans,borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,0.05)',fill:true,tension:0.4,pointBackgroundColor:'#378ADD',pointRadius:4,borderDash:[6,3]}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:12}}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(128,128,128,0.1)'}},x:{grid:{color:'rgba(128,128,128,0.1)'}}}}
+  });
+
+  const projects = [...new Set(reports.map(r=>r.project))];
+  const latestActual = projects.map(p=>{const r=reports.find(x=>x.project===p);return r?r.actual:0;});
+  const latestPlan = projects.map(p=>{const r=reports.find(x=>x.project===p);return r?r.plan:0;});
+  const shortNames = projects.map(p=>p.replace('โครงการ','').replace('ก่อสร้าง','').trim().slice(0,22));
+
+  if(barChart) barChart.destroy();
+  barChart = new Chart(document.getElementById('bar-chart'),{
+    type:'bar',
+    data:{labels:shortNames,datasets:[
+      {label:'Actual',data:latestActual,backgroundColor:'#1D9E75',borderRadius:4},
+      {label:'Plan',data:latestPlan,backgroundColor:'rgba(55,138,221,0.6)',borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:12}}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(128,128,128,0.1)'}},x:{ticks:{font:{size:11}}}}}
+  });
+}
+
+function openDetail(id){
+  const r = reports.find(x=>x.id===id);
+  if(!r) return;
+  document.getElementById('modal-title').textContent = r.project;
+  const d = r.actual - r.plan;
+  const devBadge = d>=0?`<span class="badge badge-done">เร็วกว่าแผน +${d}%</span>`:`<span class="badge badge-warn">ช้ากว่าแผน ${d}%</span>`;
+  document.getElementById('modal-body').innerHTML = `
+    <div class="form-row" style="margin-bottom:8px">
+      <div><div style="font-size:11px;color:var(--color-text-secondary)">สัญญา</div><div style="font-size:13px;font-weight:500">${r.contract||'-'}</div></div>
+      <div><div style="font-size:11px;color:var(--color-text-secondary)">วันที่</div><div style="font-size:13px;font-weight:500">${r.date||'-'}</div></div>
+    </div>
+    <div style="display:flex;gap:16px;margin:12px 0;align-items:center">
+      <div style="text-align:center"><div style="font-size:24px;font-weight:500;color:#1D9E75">${r.actual}%</div><div style="font-size:11px;color:var(--color-text-secondary)">Actual</div></div>
+      <div style="text-align:center"><div style="font-size:24px;font-weight:500;color:#378ADD">${r.plan}%</div><div style="font-size:11px;color:var(--color-text-secondary)">Plan</div></div>
+      ${devBadge}
+    </div>
+    <hr>
+    <div class="section-label">งานที่ดำเนินการ</div>
+    <div style="font-size:13px;line-height:1.7">${r.work||'-'}</div>
+    ${r.issues?`<div class="section-label">ปัญหาและอุปสรรค</div><div style="font-size:13px;line-height:1.7">${r.issues}</div>`:''}
+    ${r.nextPlan?`<div class="section-label">แผนงานต่อไป</div><div style="font-size:13px;line-height:1.7">${r.nextPlan}</div>`:''}
+    ${r.photos.length?`<div class="section-label">รูปถ่าย (${r.photos.length} รูป)</div><div class="detail-photos">${r.photos.map(p=>`<img src="${p.url}" alt="">`).join('')}</div>`:''}
+  `;
+  document.getElementById('ai-summary-box').innerHTML = `<div class="ai-loading"><i class="ti ti-robot" aria-hidden="true"></i> กำลังสรุปรายงาน... <span class="dot-anim"><span style="--i:0">.</span><span style="--i:1">.</span><span style="--i:2">.</span></span></div>`;
+  document.getElementById('detail-modal').classList.add('open');
+  fetchAISummary(r);
+}
+
+async function fetchAISummary(r){
+  const prompt = `สรุปรายงานความก้าวหน้างานก่อสร้าง กฟผ. ดังนี้:
+โครงการ: ${r.project}
+ผลงานสะสม: ${r.actual}% (แผน: ${r.plan}%)
+งานที่ดำเนินการ: ${r.work}
+ปัญหา: ${r.issues||'ไม่มี'}
+แผนต่อไป: ${r.nextPlan||'-'}
+
+กรุณาสรุปเป็นภาษาไทย 3-4 ประโยค ระบุสถานะโครงการ ความเบี่ยงเบน และข้อแนะนำ`;
+  try{
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data = await res.json();
+    const txt = data.content?.find(b=>b.type==='text')?.text || 'ไม่สามารถสรุปได้';
+    document.getElementById('ai-summary-box').innerHTML = `<div class="ai-box"><i class="ti ti-robot" aria-hidden="true" style="color:#1D9E75;margin-right:6px"></i>${txt}</div>`;
+  }catch(e){
+    document.getElementById('ai-summary-box').innerHTML = `<div class="ai-box">ไม่สามารถเชื่อมต่อ AI ได้ในขณะนี้</div>`;
+  }
+}
+
+function closeModal(){document.getElementById('detail-modal').classList.remove('open');}
+
+function generatePDFReport(){
+  const now = new Date();
+  const dateStr = `${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()+543}`;
+  let rows = reports.map(r=>{
+    const d = r.actual-r.plan;
+    const status = d>=0?'<span style="color:#0F6E56;font-weight:500">ตามแผน</span>':`<span style="color:#854F0B;font-weight:500">ล่าช้า</span>`;
+    return `<tr style="border-bottom:0.5px solid var(--color-border-tertiary)">
+      <td style="padding:8px 6px;font-size:12px">${r.project.replace('โครงการ','').trim()}</td>
+      <td style="padding:8px 6px;text-align:center;font-size:12px">${r.actual}%</td>
+      <td style="padding:8px 6px;text-align:center;font-size:12px">${r.plan}%</td>
+      <td style="padding:8px 6px;text-align:center;font-size:12px">${d>=0?'+':''}${d}%</td>
+      <td style="padding:8px 6px;text-align:center;font-size:12px">${status}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('pdf-content').innerHTML = `
+    <div style="text-align:center;margin-bottom:1.5rem;border-bottom:2px solid #1D9E75;padding-bottom:1rem">
+      <div style="font-size:16px;font-weight:500">รายงานความก้าวหน้างานก่อสร้าง</div>
+      <div style="font-size:14px;font-weight:500;color:#1D9E75;margin-top:2px">การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.)</div>
+      <div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">ณ วันที่ ${dateStr}</div>
+    </div>
+    <table style="width:100%;border-collapse:collapse;margin-bottom:1rem">
+      <thead>
+        <tr style="background:var(--color-background-secondary)">
+          <th style="padding:8px 6px;text-align:left;font-size:12px;font-weight:500">โครงการ</th>
+          <th style="padding:8px 6px;text-align:center;font-size:12px;font-weight:500">Actual</th>
+          <th style="padding:8px 6px;text-align:center;font-size:12px;font-weight:500">Plan</th>
+          <th style="padding:8px 6px;text-align:center;font-size:12px;font-weight:500">Deviation</th>
+          <th style="padding:8px 6px;text-align:center;font-size:12px;font-weight:500">สถานะ</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-top:1rem;line-height:1.8">
+      <b>สรุปภาพรวม:</b> มีโครงการทั้งหมด ${reports.length} โครงการ 
+      ผลงานเฉลี่ย ${Math.round(reports.reduce((s,r)=>s+r.actual,0)/reports.length)}% 
+      โครงการที่ล่าช้ากว่าแผน ${reports.filter(r=>r.actual<r.plan).length} โครงการ
+    </div>
+  `;
+  document.getElementById('pdf-modal').classList.add('open');
+}
+
+function printReport(){window.print();}
+
+renderHistory();
+</script>
+</body>
+</html>
