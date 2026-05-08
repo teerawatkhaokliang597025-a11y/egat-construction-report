@@ -1,319 +1,486 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="th">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบรายงานความก้าวหน้างานก่อสร้าง กฟผ.</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font-sans);background:transparent;color:var(--color-text-primary);font-size:14px}
-.app{max-width:900px;margin:0 auto;padding:1rem 0}
-.tabs{display:flex;gap:4px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.5rem}
-.tab{padding:8px 16px;cursor:pointer;border-radius:var(--border-radius-md) var(--border-radius-md) 0 0;font-size:13px;font-weight:500;color:var(--color-text-secondary);border:none;background:none;border-bottom:2px solid transparent;transition:all 0.15s}
-.tab.active{color:var(--color-text-primary);border-bottom:2px solid #1D9E75}
-.tab:hover{color:var(--color-text-primary)}
+:root{
+  --green:#1D9E75;--green-dark:#0F6E56;--green-light:#E1F5EE;
+  --blue:#185FA5;--blue-light:#E6F1FB;
+  --amber:#BA7517;--amber-light:#FAEEDA;
+  --red:#A32D2D;--red-light:#FCEBEB;
+  --gray:#5F5E5A;--gray-light:#F1EFE8;
+  --border:#e2e0d8;--bg:#fafaf8;--white:#ffffff;
+  --text:#2C2C2A;--text2:#5F5E5A;--text3:#888780;
+  --radius:8px;--radius-lg:12px;
+  --shadow:0 1px 3px rgba(0,0,0,0.06),0 1px 2px rgba(0,0,0,0.04);
+}
+body{font-family:'Sarabun',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+.app{max-width:960px;margin:0 auto;padding:1.5rem 1rem}
+
+/* HEADER */
+.header{display:flex;align-items:center;gap:14px;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.logo{width:44px;height:44px;background:var(--green);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.header-text h1{font-size:17px;font-weight:600;color:var(--text)}
+.header-text p{font-size:12px;color:var(--text3);margin-top:1px}
+.status-dot{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gray)}
+.dot.connected{background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+
+/* TABS */
+.tabs{display:flex;gap:2px;background:var(--gray-light);border-radius:var(--radius-lg);padding:3px;margin-bottom:1.5rem}
+.tab{flex:1;padding:8px;text-align:center;cursor:pointer;border-radius:var(--radius);font-size:13px;font-weight:500;color:var(--text2);border:none;background:none;transition:all 0.15s}
+.tab.active{background:var(--white);color:var(--text);box-shadow:var(--shadow)}
+.tab:hover:not(.active){color:var(--text)}
+
+/* PAGES */
 .page{display:none}.page.active{display:block}
-.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
-.card-title{font-size:13px;font-weight:500;color:var(--color-text-secondary);margin-bottom:1rem;text-transform:uppercase;letter-spacing:0.05em}
-.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
-.form-group{display:flex;flex-direction:column;gap:4px}
-.form-group label{font-size:12px;color:var(--color-text-secondary);font-weight:500}
-input,select,textarea{width:100%;padding:8px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary);font-size:13px;font-family:var(--font-sans)}
-textarea{resize:vertical;min-height:80px}
-.percent-input{display:flex;align-items:center;gap:8px}
-.percent-input input{flex:1}
-.percent-display{font-size:20px;font-weight:500;color:#1D9E75;min-width:48px;text-align:right}
-.slider-bar{position:relative;height:6px;background:var(--color-background-secondary);border-radius:3px;border:0.5px solid var(--color-border-tertiary);margin:4px 0 8px}
-.slider-fill{position:absolute;left:0;top:0;height:100%;background:#1D9E75;border-radius:3px;transition:width 0.2s}
-input[type=range]{-webkit-appearance:none;appearance:none;height:6px;background:transparent;outline:none;padding:0}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;background:#1D9E75;cursor:pointer;border:2px solid var(--color-background-primary);box-shadow:0 0 0 1px #1D9E75}
-.upload-zone{border:1.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:2rem;text-align:center;cursor:pointer;transition:all 0.15s;margin-bottom:12px}
-.upload-zone:hover{border-color:#1D9E75;background:var(--color-background-secondary)}
-.upload-zone i{font-size:28px;color:var(--color-text-secondary);margin-bottom:8px;display:block}
-.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px;margin-top:8px}
-.photo-item{position:relative;aspect-ratio:1;border-radius:var(--border-radius-md);overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+
+/* CARDS */
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.25rem;margin-bottom:1rem;box-shadow:var(--shadow)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.card-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:12px;font-weight:500;color:var(--text2)}
+input,select,textarea{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);color:var(--text);font-size:13px;font-family:'Sarabun',sans-serif;transition:border-color 0.15s;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green)}
+textarea{resize:vertical;min-height:72px}
+select{cursor:pointer}
+
+/* PERCENT SLIDER */
+.slider-wrap{display:flex;flex-direction:column;gap:6px}
+.slider-row{display:flex;align-items:center;gap:10px}
+.slider-row input[type=range]{flex:1;-webkit-appearance:none;height:5px;border-radius:3px;outline:none;border:none;padding:0;cursor:pointer}
+.slider-row input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;cursor:pointer;border:2px solid var(--white);box-shadow:0 0 0 1.5px currentColor}
+.slider-actual input[type=range]{background:linear-gradient(to right,var(--green) 0%,var(--green) var(--val,42%),#e2e0d8 var(--val,42%),#e2e0d8 100%)}
+.slider-actual input[type=range]::-webkit-slider-thumb{background:var(--green);color:var(--green)}
+.slider-plan input[type=range]{background:linear-gradient(to right,var(--blue) 0%,var(--blue) var(--val,50%),#e2e0d8 var(--val,50%),#e2e0d8 100%)}
+.slider-plan input[type=range]::-webkit-slider-thumb{background:var(--blue);color:var(--blue)}
+.pct-badge{font-size:18px;font-weight:600;min-width:52px;text-align:right}
+.dev-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500;gap:4px}
+.badge-green{background:var(--green-light);color:var(--green-dark)}
+.badge-amber{background:var(--amber-light);color:var(--amber)}
+.badge-red{background:var(--red-light);color:var(--red)}
+.badge-blue{background:var(--blue-light);color:var(--blue)}
+.badge-gray{background:var(--gray-light);color:var(--gray)}
+
+/* UPLOAD */
+.upload-zone{border:1.5px dashed var(--border);border-radius:var(--radius-lg);padding:1.5rem;text-align:center;cursor:pointer;transition:all 0.15s}
+.upload-zone:hover{border-color:var(--green);background:var(--green-light)}
+.upload-zone .icon{font-size:28px;margin-bottom:6px;display:block}
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:10px}
+.photo-item{position:relative;aspect-ratio:1;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
 .photo-item img{width:100%;height:100%;object-fit:cover}
-.photo-del{position:absolute;top:4px;right:4px;background:rgba(0,0,0,0.6);color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;line-height:1}
-.btn{padding:9px 20px;border-radius:var(--border-radius-md);cursor:pointer;font-size:13px;font-weight:500;font-family:var(--font-sans);transition:all 0.15s;border:0.5px solid var(--color-border-secondary)}
-.btn-primary{background:#1D9E75;color:#fff;border-color:#1D9E75}
-.btn-primary:hover{background:#0F6E56}
-.btn-secondary{background:var(--color-background-secondary);color:var(--color-text-primary)}
-.btn-secondary:hover{background:var(--color-background-tertiary)}
+.photo-del{position:absolute;top:3px;right:3px;background:rgba(0,0,0,0.65);color:#fff;border:none;border-radius:50%;width:19px;height:19px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;line-height:1}
+
+/* BUTTONS */
+.btn{padding:8px 18px;border-radius:var(--radius);cursor:pointer;font-size:13px;font-weight:500;font-family:'Sarabun',sans-serif;transition:all 0.15s;border:1px solid var(--border);display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-primary:hover{background:var(--green-dark)}
+.btn-secondary{background:var(--white);color:var(--text)}
+.btn-secondary:hover{background:var(--gray-light)}
+.btn-danger{background:var(--red-light);color:var(--red);border-color:transparent}
+.btn-danger:hover{background:#f7c1c1}
 .btn-row{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem}
-.report-list{display:flex;flex-direction:column;gap:8px}
-.report-item{display:grid;grid-template-columns:auto 1fr auto auto;gap:12px;align-items:center;padding:12px 1rem;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);cursor:pointer;transition:border-color 0.15s}
-.report-item:hover{border-color:var(--color-border-primary)}
-.ri-date{font-size:11px;color:var(--color-text-secondary);white-space:nowrap}
-.ri-title{font-size:13px;font-weight:500}
-.ri-sub{font-size:12px;color:var(--color-text-secondary)}
-.badge{padding:3px 10px;border-radius:12px;font-size:11px;font-weight:500}
-.badge-done{background:#E1F5EE;color:#0F6E56}
-.badge-warn{background:#FAEEDA;color:#854F0B}
-.badge-info{background:#E6F1FB;color:#185FA5}
-.progress-ring{display:flex;align-items:center;gap:6px}
-.ring{width:36px;height:36px}
+.btn-sm{padding:5px 12px;font-size:12px}
+
+/* STATS */
 .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem}
-.stat-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;text-align:center}
-.stat-val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
-.stat-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
-.chart-wrap{position:relative;height:300px}
-.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;align-items:center;justify-content:center}
-.modal-overlay.open{display:flex}
-.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);padding:1.5rem;width:min(600px,96vw);max-height:80vh;overflow-y:auto;border:0.5px solid var(--color-border-tertiary)}
-.modal-title{font-size:16px;font-weight:500;margin-bottom:1rem}
-.modal-close{float:right;background:none;border:none;cursor:pointer;font-size:18px;color:var(--color-text-secondary);line-height:1}
-.detail-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
-.detail-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary)}
-.ai-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;font-size:13px;line-height:1.7;color:var(--color-text-secondary);margin-top:8px;border-left:3px solid #1D9E75}
-.ai-loading{display:flex;align-items:center;gap:8px;color:var(--color-text-secondary);font-size:13px}
-.dot-anim span{display:inline-block;animation:bounce 0.8s infinite;animation-delay:calc(var(--i)*0.15s)}
-@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-4px)}}
-.section-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.06em;margin:1rem 0 6px}
-hr{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:12px 0}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1rem;text-align:center;box-shadow:var(--shadow)}
+.stat-val{font-size:24px;font-weight:600}
+.stat-lbl{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* CHART */
+.chart-wrap{position:relative;height:280px}
+
+/* REPORT LIST */
+.report-list{display:flex;flex-direction:column;gap:8px}
+.report-item{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;padding:12px 1rem;background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);cursor:pointer;transition:all 0.15s;box-shadow:var(--shadow)}
+.report-item:hover{border-color:var(--green);box-shadow:0 2px 8px rgba(29,158,117,0.1)}
+.ring-wrap svg{display:block}
+.ri-meta{font-size:12px;color:var(--text3);margin-top:1px}
+.ri-actions{display:flex;gap:6px;align-items:center}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(44,44,42,0.5);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius-lg);padding:1.5rem;width:min(640px,100%);max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+.modal-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.25rem}
+.modal-title{font-size:16px;font-weight:600}
+.modal-close{background:none;border:none;cursor:pointer;font-size:20px;color:var(--text3);line-height:1;padding:0}
+.detail-photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin:8px 0}
+.detail-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--radius);border:1px solid var(--border)}
+.sec-label{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin:12px 0 6px}
+hr{border:none;border-top:1px solid var(--border);margin:12px 0}
+.ai-box{background:var(--green-light);border-left:3px solid var(--green);border-radius:0 var(--radius) var(--radius) 0;padding:12px 14px;font-size:13px;line-height:1.7;color:var(--text2);margin-top:8px}
+.loading-dots span{animation:blink 1.2s infinite;animation-delay:calc(var(--i)*0.2s)}
+@keyframes blink{0%,80%,100%{opacity:0.2}40%{opacity:1}}
+
+/* PROJECT MANAGER */
+.project-list{display:flex;flex-direction:column;gap:6px}
+.project-item{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--gray-light);border-radius:var(--radius)}
+.project-item span{flex:1;font-size:13px}
+
+/* SUMMARY REPORT */
+.summary-section{margin-bottom:1.5rem}
+.summary-table{width:100%;border-collapse:collapse;font-size:13px}
+.summary-table th{text-align:left;padding:8px 10px;background:var(--gray-light);font-weight:600;font-size:12px;color:var(--text2)}
+.summary-table td{padding:8px 10px;border-bottom:1px solid var(--border)}
+.summary-table tr:last-child td{border-bottom:none}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--text);color:#fff;padding:10px 18px;border-radius:var(--radius-lg);font-size:13px;z-index:999;transform:translateY(80px);opacity:0;transition:all 0.3s;box-shadow:0 4px 20px rgba(0,0,0,0.2)}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:var(--green-dark)}
+.toast.error{background:var(--red)}
+
 input[type=file]{display:none}
+@media(max-width:600px){
+  .form-grid{grid-template-columns:1fr}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .report-item{grid-template-columns:40px 1fr auto}
+}
 </style>
 </head>
 <body>
 <div class="app">
-  <div style="display:flex;align-items:center;gap:12px;margin-bottom:1.5rem">
-    <div style="width:40px;height:40px;background:#1D9E75;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center">
-      <i class="ti ti-building-factory" style="font-size:20px;color:#fff" aria-hidden="true"></i>
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
     </div>
-    <div>
-      <div style="font-size:16px;font-weight:500">ระบบรายงานความก้าวหน้างานก่อสร้าง</div>
-      <div style="font-size:12px;color:var(--color-text-secondary)">การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.)</div>
+    <div class="header-text">
+      <h1>ระบบรายงานความก้าวหน้างานก่อสร้าง</h1>
+      <p>การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.)</p>
+    </div>
+    <div class="status-dot">
+      <div class="dot" id="conn-dot"></div>
+      <span id="conn-label">กำลังเชื่อมต่อ...</span>
     </div>
   </div>
 
+  <!-- TABS -->
   <div class="tabs">
-    <button class="tab active" onclick="switchTab('submit')"><i class="ti ti-send" aria-hidden="true"></i> ส่งรายงาน</button>
-    <button class="tab" onclick="switchTab('dashboard')"><i class="ti ti-chart-line" aria-hidden="true"></i> แดชบอร์ด</button>
-    <button class="tab" onclick="switchTab('history')"><i class="ti ti-history" aria-hidden="true"></i> ประวัติรายงาน</button>
+    <button class="tab active" onclick="switchTab('submit')">📋 ส่งรายงาน</button>
+    <button class="tab" onclick="switchTab('dashboard')">📊 แดชบอร์ด</button>
+    <button class="tab" onclick="switchTab('history')">📁 ประวัติ</button>
+    <button class="tab" onclick="switchTab('projects')">⚙️ โครงการ</button>
+    <button class="tab" onclick="switchTab('summary')">📄 สรุปจบงาน</button>
   </div>
 
   <!-- PAGE: SUBMIT -->
   <div class="page active" id="page-submit">
     <div class="card">
-      <div class="card-title">ข้อมูลโครงการ</div>
-      <div class="form-row">
+      <div class="card-title" style="margin-bottom:1rem">ข้อมูลโครงการ</div>
+      <div class="form-grid">
         <div class="form-group">
           <label>ชื่อโครงการ</label>
-          <select id="inp-project">
-            <option>โครงการก่อสร้างสายส่ง 500 kV ระยอง-ชลบุรี</option>
-            <option>โครงการก่อสร้างสถานีไฟฟ้าแรงสูง บางปะอิน</option>
-            <option>โครงการโรงไฟฟ้าพลังน้ำเขื่อนภูมิพล ปรับปรุง</option>
-            <option>โครงการก่อสร้างสายส่ง 230 kV เชียงใหม่-ลำปาง</option>
-          </select>
+          <select id="inp-project"></select>
         </div>
         <div class="form-group">
           <label>สัญญาที่ / Contract No.</label>
-          <input id="inp-contract" placeholder="เช่น กฟผ.-ก1-67-001" />
+          <input id="inp-contract" placeholder="เช่น กฟผ.-ก1-67-001">
         </div>
       </div>
-      <div class="form-row">
+      <div class="form-grid">
         <div class="form-group">
           <label>วันที่รายงาน</label>
-          <input type="date" id="inp-date" />
+          <input type="date" id="inp-date">
         </div>
         <div class="form-group">
           <label>ผู้รายงาน</label>
-          <input id="inp-reporter" placeholder="ชื่อ-นามสกุล / ตำแหน่ง" />
+          <input id="inp-reporter" placeholder="ชื่อ-นามสกุล / ตำแหน่ง">
         </div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">ความก้าวหน้า</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
-        <div>
-          <div class="form-group" style="margin-bottom:8px">
-            <label>ผลงานสะสม (Actual %)</label>
+      <div class="card-title" style="margin-bottom:1rem">ความก้าวหน้า</div>
+      <div class="form-grid">
+        <div class="slider-wrap slider-actual">
+          <label style="font-size:12px;font-weight:500;color:var(--text2)">ผลงานสะสม (Actual %)</label>
+          <div class="slider-row">
+            <input type="range" id="actual-sl" min="0" max="100" value="0" step="1" oninput="updateSlider('actual')">
+            <div class="pct-badge" id="actual-val" style="color:var(--green)">0%</div>
           </div>
-          <div class="percent-input">
-            <input type="range" id="actual-slider" min="0" max="100" value="42" oninput="updateSlider('actual')" style="width:100%">
-            <div class="percent-display" id="actual-val">42%</div>
-          </div>
-          <div class="slider-bar"><div class="slider-fill" id="actual-fill" style="width:42%"></div></div>
         </div>
-        <div>
-          <div class="form-group" style="margin-bottom:8px">
-            <label>แผนงานสะสม (Plan %)</label>
+        <div class="slider-wrap slider-plan">
+          <label style="font-size:12px;font-weight:500;color:var(--text2)">แผนงานสะสม (Plan %)</label>
+          <div class="slider-row">
+            <input type="range" id="plan-sl" min="0" max="100" value="0" step="1" oninput="updateSlider('plan')">
+            <div class="pct-badge" id="plan-val" style="color:var(--blue)">0%</div>
           </div>
-          <div class="percent-input">
-            <input type="range" id="plan-slider" min="0" max="100" value="50" oninput="updateSlider('plan')" style="width:100%">
-            <div class="percent-display" id="plan-val" style="color:#378ADD">50%</div>
-          </div>
-          <div class="slider-bar"><div class="slider-fill" id="plan-fill" style="width:50%;background:#378ADD"></div></div>
         </div>
       </div>
-      <div style="display:flex;gap:8px;align-items:center;margin-top:4px">
-        <span style="font-size:13px;color:var(--color-text-secondary)">ความเบี่ยงเบน:</span>
-        <span id="deviation-badge" class="badge badge-warn">-8%</span>
+      <div class="dev-row">
+        <span style="font-size:13px;color:var(--text2)">ความเบี่ยงเบน:</span>
+        <span class="badge badge-gray" id="dev-badge">0%</span>
       </div>
       <hr>
-      <div class="form-group">
+      <div class="form-group" style="margin-bottom:10px">
         <label>งานที่ดำเนินการในช่วงนี้</label>
-        <textarea id="inp-work" placeholder="อธิบายงานที่ดำเนินการ เช่น วางเสาไฟฟ้าแรงสูง, ดึงสายไฟ, ก่อสร้างฐานราก..."></textarea>
+        <textarea id="inp-work" placeholder="อธิบายงานที่ดำเนินการ..."></textarea>
       </div>
-      <div class="form-row">
+      <div class="form-grid">
         <div class="form-group">
           <label>ปัญหาและอุปสรรค</label>
           <textarea id="inp-issues" placeholder="ระบุปัญหาที่พบ (ถ้ามี)" style="min-height:60px"></textarea>
         </div>
         <div class="form-group">
-          <label>แนวทางแก้ไข / แผนงานต่อไป</label>
+          <label>แผนงานต่อไป</label>
           <textarea id="inp-plan" placeholder="แผนงานสัปดาห์หน้า..." style="min-height:60px"></textarea>
         </div>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">รูปถ่ายประกอบ</div>
-      <div class="upload-zone" onclick="document.getElementById('file-input').click()">
-        <i class="ti ti-photo-up" aria-hidden="true"></i>
-        <div style="font-weight:500;margin-bottom:4px">คลิกเพื่อเลือกรูปภาพ</div>
-        <div style="font-size:12px;color:var(--color-text-secondary)">รองรับ JPG, PNG ได้หลายรูป</div>
+      <div class="card-title" style="margin-bottom:10px">รูปถ่ายประกอบ</div>
+      <div class="upload-zone" onclick="document.getElementById('file-inp').click()">
+        <span class="icon">📷</span>
+        <div style="font-weight:500;margin-bottom:3px">คลิกเพื่อเลือกรูปภาพ</div>
+        <div style="font-size:12px;color:var(--text3)">รองรับ JPG, PNG ได้หลายรูป</div>
       </div>
-      <input type="file" id="file-input" multiple accept="image/*" onchange="handlePhotos(this)">
+      <input type="file" id="file-inp" multiple accept="image/*" onchange="handlePhotos(this)">
       <div class="photo-grid" id="photo-grid"></div>
     </div>
 
     <div class="btn-row">
       <button class="btn btn-secondary" onclick="clearForm()">ล้างข้อมูล</button>
-      <button class="btn btn-primary" onclick="submitReport()"><i class="ti ti-send" aria-hidden="true"></i> ส่งรายงาน</button>
+      <button class="btn btn-primary" onclick="submitReport()" id="submit-btn">✈️ ส่งรายงาน</button>
     </div>
   </div>
 
   <!-- PAGE: DASHBOARD -->
   <div class="page" id="page-dashboard">
     <div class="stat-grid">
-      <div class="stat-card"><div class="stat-val" id="st-total">5</div><div class="stat-lbl">รายงานทั้งหมด</div></div>
-      <div class="stat-card"><div class="stat-val" style="color:#1D9E75" id="st-avg">51%</div><div class="stat-lbl">ผลงานเฉลี่ย</div></div>
-      <div class="stat-card"><div class="stat-val" style="color:#BA7517" id="st-behind">2</div><div class="stat-lbl">โครงการล่าช้า</div></div>
-      <div class="stat-card"><div class="stat-val" style="color:#185FA5" id="st-photos">12</div><div class="stat-lbl">รูปถ่ายทั้งหมด</div></div>
+      <div class="stat-card"><div class="stat-val" id="st-total">-</div><div class="stat-lbl">รายงานทั้งหมด</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--green)" id="st-avg">-</div><div class="stat-lbl">ผลงานเฉลี่ย</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--amber)" id="st-behind">-</div><div class="stat-lbl">โครงการล่าช้า</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--blue)" id="st-days">-</div><div class="stat-lbl">วันที่รายงานล่าสุด</div></div>
     </div>
     <div class="card">
-      <div class="card-title">S-Curve — ความก้าวหน้าสะสม</div>
+      <div class="card-header"><div class="card-title">S-Curve — ความก้าวหน้าสะสม</div></div>
       <div class="chart-wrap"><canvas id="scurve-chart"></canvas></div>
     </div>
     <div class="card">
-      <div class="card-title">ความก้าวหน้าแต่ละโครงการ</div>
-      <div class="chart-wrap" style="height:220px"><canvas id="bar-chart"></canvas></div>
+      <div class="card-header"><div class="card-title">ผลงานแต่ละโครงการ (ล่าสุด)</div></div>
+      <div class="chart-wrap" style="height:200px"><canvas id="bar-chart"></canvas></div>
     </div>
   </div>
 
   <!-- PAGE: HISTORY -->
   <div class="page" id="page-history">
-    <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
-      <button class="btn btn-primary" onclick="generatePDFReport()"><i class="ti ti-file-text" aria-hidden="true"></i> สร้างรายงาน PDF</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <div style="font-size:13px;color:var(--text3)" id="history-count"></div>
+      <button class="btn btn-secondary btn-sm" onclick="loadReports()">🔄 รีเฟรช</button>
     </div>
     <div class="report-list" id="report-list"></div>
   </div>
+
+  <!-- PAGE: PROJECTS -->
+  <div class="page" id="page-projects">
+    <div class="card">
+      <div class="card-title" style="margin-bottom:1rem">เพิ่ม / จัดการชื่อโครงการ</div>
+      <div style="display:flex;gap:8px;margin-bottom:1rem">
+        <input id="new-project" placeholder="ชื่อโครงการใหม่..." style="flex:1">
+        <button class="btn btn-primary" onclick="addProject()">+ เพิ่ม</button>
+      </div>
+      <div class="project-list" id="project-list"></div>
+    </div>
+  </div>
+
+  <!-- PAGE: SUMMARY -->
+  <div class="page" id="page-summary">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">รายงานสรุปจบงาน</div>
+        <button class="btn btn-primary btn-sm" onclick="printSummary()">🖨️ พิมพ์ / PDF</button>
+      </div>
+      <div id="summary-content"></div>
+    </div>
+  </div>
+
 </div>
 
 <!-- MODAL DETAIL -->
-<div class="modal-overlay" id="detail-modal">
+<div class="overlay" id="detail-overlay">
   <div class="modal">
-    <button class="modal-close" onclick="closeModal()">✕</button>
-    <div class="modal-title" id="modal-title">รายละเอียดรายงาน</div>
+    <div class="modal-head">
+      <div class="modal-title" id="modal-title">รายละเอียดรายงาน</div>
+      <button class="modal-close" onclick="closeModal('detail-overlay')">✕</button>
+    </div>
     <div id="modal-body"></div>
-    <hr style="margin:1rem 0">
-    <div class="section-label">สรุปโดย AI อัตโนมัติ</div>
-    <div id="ai-summary-box"></div>
-  </div>
-</div>
-
-<!-- MODAL PDF -->
-<div class="modal-overlay" id="pdf-modal">
-  <div class="modal">
-    <button class="modal-close" onclick="document.getElementById('pdf-modal').classList.remove('open')">✕</button>
-    <div class="modal-title">รายงานความก้าวหน้างานก่อสร้าง</div>
-    <div id="pdf-content" style="font-size:13px;line-height:1.8"></div>
-    <div class="btn-row">
-      <button class="btn btn-primary" onclick="printReport()"><i class="ti ti-printer" aria-hidden="true"></i> พิมพ์ / บันทึก PDF</button>
+    <hr>
+    <div class="sec-label">🤖 สรุปโดย AI</div>
+    <div id="ai-box"></div>
+    <div class="btn-row" style="margin-top:1rem">
+      <button class="btn btn-danger btn-sm" id="del-btn">🗑️ ลบรายงาน</button>
+      <button class="btn btn-secondary btn-sm" id="edit-btn">✏️ แก้ไข</button>
     </div>
   </div>
 </div>
 
-<script>
-const MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-let photos = [];
-let reports = [
-  {id:1,project:'โครงการก่อสร้างสายส่ง 500 kV ระยอง-ชลบุรี',contract:'กฟผ.-ก1-67-001',date:'2025-01-15',reporter:'นายสมชาย วงศ์ดี',actual:35,plan:38,work:'ติดตั้งเสาไฟฟ้าแรงสูงช่วง กม.0-15 จำนวน 45 ต้น',issues:'ฝนตกทำให้งานล่าช้า 3 วัน',nextPlan:'ดำเนินการ กม.15-25',photos:[]},
-  {id:2,project:'โครงการก่อสร้างสายส่ง 500 kV ระยอง-ชลบุรี',contract:'กฟผ.-ก1-67-001',date:'2025-02-15',reporter:'นายสมชาย วงศ์ดี',actual:42,plan:50,work:'ดึงสายไฟ 500 kV ช่วง กม.0-20 เสร็จแล้ว',issues:'เครื่องจักรขัดข้อง 2 วัน',nextPlan:'ดึงสายช่วง กม.20-35',photos:[]},
-  {id:3,project:'โครงการก่อสร้างสถานีไฟฟ้าแรงสูง บางปะอิน',contract:'กฟผ.-ก2-67-002',date:'2025-02-10',reporter:'นางสาวพิมพ์ใจ รัตนะ',actual:68,plan:65,work:'ติดตั้ง Transformer หลัก เสร็จสิ้น',issues:'ไม่มี',nextPlan:'ทดสอบระบบ Protection',photos:[]},
-  {id:4,project:'โครงการโรงไฟฟ้าพลังน้ำเขื่อนภูมิพล ปรับปรุง',contract:'กฟผ.-ก3-67-003',date:'2025-02-20',reporter:'นายวิชัย บุญมาก',actual:55,plan:60,work:'ปรับปรุง Turbine เครื่องที่ 1-2',issues:'ชิ้นส่วนอะไหล่นำเข้าล่าช้า',nextPlan:'ปรับปรุง Turbine เครื่องที่ 3-4',photos:[]},
-  {id:5,project:'โครงการก่อสร้างสายส่ง 230 kV เชียงใหม่-ลำปาง',contract:'กฟผ.-ก4-67-004',date:'2025-02-25',reporter:'นายประยุทธ นาวา',actual:20,plan:30,work:'สำรวจแนวสายส่งและออกแบบ',issues:'ปัญหาการเข้าพื้นที่บางแปลง',nextPlan:'เจรจาเวนคืนที่ดิน',photos:[]},
-];
-let nextId = 6;
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
 
+<script>
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbw7DOAl-VMwIC9jPWeEV2DErOSTZSoAC7IAvdVKdJCu-4Q--dEaqCPhpcjqp7yxlO1zYQ/exec';
+const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
+
+let reports = [];
+let photos = [];
+let projects = JSON.parse(localStorage.getItem('egat_projects') || '["โครงการก่อสร้างสายส่ง 500 kV ระยอง-ชลบุรี","โครงการก่อสร้างสถานีไฟฟ้าแรงสูง บางปะอิน","โครงการโรงไฟฟ้าพลังน้ำเขื่อนภูมิพล ปรับปรุง","โครงการก่อสร้างสายส่ง 230 kV เชียงใหม่-ลำปาง"]');
+let currentReportId = null;
+let scurveChart, barChart;
+
+// Init
 document.getElementById('inp-date').valueAsDate = new Date();
+renderProjectSelect();
+renderProjectList();
+loadReports();
+updateSlider('actual');
+updateSlider('plan');
+
+function showToast(msg, type='success'){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(()=>t.className='toast', 2500);
+}
 
 function switchTab(t){
-  document.querySelectorAll('.tab').forEach((el,i)=>{
-    const tabs=['submit','dashboard','history'];
-    el.classList.toggle('active',tabs[i]===t);
-  });
+  const tabs = ['submit','dashboard','history','projects','summary'];
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',tabs[i]===t));
   document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
   document.getElementById('page-'+t).classList.add('active');
-  if(t==='dashboard')renderCharts();
-  if(t==='history')renderHistory();
+  if(t==='dashboard') renderCharts();
+  if(t==='history') renderHistory();
+  if(t==='summary') renderSummary();
 }
 
+// SLIDER
 function updateSlider(type){
-  const v = document.getElementById(type+'-slider').value;
+  const sl = document.getElementById(type+'-sl');
+  const v = +sl.value;
   document.getElementById(type+'-val').textContent = v+'%';
-  document.getElementById(type+'-fill').style.width = v+'%';
-  updateDeviation();
+  sl.style.setProperty('--val', v+'%');
+  sl.parentElement.parentElement.className = 'slider-wrap slider-'+type;
+  updateDev();
 }
-
-function updateDeviation(){
-  const a = +document.getElementById('actual-slider').value;
-  const p = +document.getElementById('plan-slider').value;
-  const d = a - p;
-  const el = document.getElementById('deviation-badge');
+function updateDev(){
+  const a = +document.getElementById('actual-sl').value;
+  const p = +document.getElementById('plan-sl').value;
+  const d = a-p;
+  const el = document.getElementById('dev-badge');
   el.textContent = (d>=0?'+':'')+d+'%';
-  el.className = 'badge '+(d>=0?'badge-done':'badge-warn');
+  el.className = 'badge '+(d>0?'badge-green':d<0?'badge-amber':'badge-gray');
 }
 
-function handlePhotos(input){
-  const files = Array.from(input.files);
-  files.forEach(f=>{
-    const reader = new FileReader();
-    reader.onload = e=>{
-      photos.push({url:e.target.result,name:f.name});
-      renderPhotoGrid();
-    };
-    reader.readAsDataURL(f);
+// PHOTOS
+function handlePhotos(inp){
+  Array.from(inp.files).forEach(f=>{
+    const r = new FileReader();
+    r.onload = e=>{photos.push({url:e.target.result,name:f.name});renderPhotoGrid();}
+    r.readAsDataURL(f);
   });
 }
-
 function renderPhotoGrid(){
-  const g = document.getElementById('photo-grid');
-  g.innerHTML = photos.map((p,i)=>`
-    <div class="photo-item">
-      <img src="${p.url}" alt="รูปที่ ${i+1}">
-      <button class="photo-del" onclick="removePhoto(${i})">✕</button>
-    </div>`).join('');
+  document.getElementById('photo-grid').innerHTML = photos.map((p,i)=>`
+    <div class="photo-item"><img src="${p.url}" alt=""><button class="photo-del" onclick="removePhoto(${i})">✕</button></div>`).join('');
 }
-
 function removePhoto(i){photos.splice(i,1);renderPhotoGrid();}
 
-function submitReport(){
+// PROJECTS
+function saveProjects(){localStorage.setItem('egat_projects',JSON.stringify(projects));}
+function renderProjectSelect(){
+  const sel = document.getElementById('inp-project');
+  sel.innerHTML = projects.map(p=>`<option>${p}</option>`).join('');
+}
+function renderProjectList(){
+  document.getElementById('project-list').innerHTML = projects.map((p,i)=>`
+    <div class="project-item">
+      <span>${p}</span>
+      <button class="btn btn-danger btn-sm" onclick="deleteProject(${i})">ลบ</button>
+    </div>`).join('');
+}
+function addProject(){
+  const v = document.getElementById('new-project').value.trim();
+  if(!v) return;
+  projects.push(v);
+  saveProjects();
+  renderProjectSelect();
+  renderProjectList();
+  document.getElementById('new-project').value='';
+  showToast('เพิ่มโครงการแล้ว');
+}
+function deleteProject(i){
+  if(!confirm('ลบโครงการ "'+projects[i]+'" ?')) return;
+  projects.splice(i,1);
+  saveProjects();
+  renderProjectSelect();
+  renderProjectList();
+  showToast('ลบโครงการแล้ว');
+}
+
+// GOOGLE SHEETS
+async function loadReports(){
+  try{
+    const res = await fetch(SHEET_URL+'?t='+Date.now());
+    const data = await res.json();
+    reports = Array.isArray(data) ? data.filter(r=>r.id) : [];
+    document.getElementById('conn-dot').className = 'dot connected';
+    document.getElementById('conn-label').textContent = 'เชื่อมต่อแล้ว';
+    renderHistory();
+    updateStats();
+  } catch(e){
+    document.getElementById('conn-dot').className = 'dot';
+    document.getElementById('conn-label').textContent = 'ออฟไลน์';
+  }
+}
+
+async function saveToSheet(data, action='add'){
+  const body = {...data, action};
+  await fetch(SHEET_URL, {method:'POST', body:JSON.stringify(body)});
+}
+
+async function submitReport(){
   const project = document.getElementById('inp-project').value;
   const contract = document.getElementById('inp-contract').value;
   const date = document.getElementById('inp-date').value;
   const reporter = document.getElementById('inp-reporter').value;
-  const actual = +document.getElementById('actual-slider').value;
-  const plan = +document.getElementById('plan-slider').value;
+  const actual = +document.getElementById('actual-sl').value;
+  const plan = +document.getElementById('plan-sl').value;
   const work = document.getElementById('inp-work').value;
   const issues = document.getElementById('inp-issues').value;
   const nextPlan = document.getElementById('inp-plan').value;
-  if(!reporter||!work){alert('กรุณากรอกผู้รายงานและงานที่ดำเนินการ');return;}
-  reports.unshift({id:nextId++,project,contract,date,reporter,actual,plan,work,issues,nextPlan,photos:[...photos]});
-  clearForm();
-  alert('✅ ส่งรายงานเรียบร้อยแล้ว');
-  switchTab('history');
+  if(!reporter||!work){showToast('กรุณากรอกผู้รายงานและงานที่ดำเนินการ','error');return;}
+  const btn = document.getElementById('submit-btn');
+  btn.textContent = '⏳ กำลังบันทึก...';
+  btn.disabled = true;
+  const id = Date.now();
+  const record = {id,date,project,contract,reporter,actual,plan,work,issues,nextPlan,photos:photos.map(p=>p.name).join('|')};
+  try{
+    await saveToSheet(record);
+    await loadReports();
+    clearForm();
+    showToast('✅ ส่งรายงานเรียบร้อยแล้ว');
+    switchTab('history');
+  } catch(e){
+    showToast('เกิดข้อผิดพลาด ลองใหม่อีกครั้ง','error');
+  }
+  btn.textContent = '✈️ ส่งรายงาน';
+  btn.disabled = false;
 }
 
 function clearForm(){
@@ -322,165 +489,221 @@ function clearForm(){
   document.getElementById('inp-work').value='';
   document.getElementById('inp-issues').value='';
   document.getElementById('inp-plan').value='';
+  document.getElementById('actual-sl').value=0;
+  document.getElementById('plan-sl').value=0;
+  updateSlider('actual'); updateSlider('plan');
   photos=[];renderPhotoGrid();
 }
 
+// HISTORY
 function renderHistory(){
-  const list = document.getElementById('report-list');
-  list.innerHTML = reports.map(r=>{
-    const d = r.actual-r.plan;
-    const badge = d>=0?`<span class="badge badge-done">+${d}%</span>`:`<span class="badge badge-warn">${d}%</span>`;
-    const pct = Math.round(r.actual);
-    const circ = `<svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="var(--color-border-tertiary)" stroke-width="3"/><circle cx="18" cy="18" r="14" fill="none" stroke="#1D9E75" stroke-width="3" stroke-dasharray="${Math.round(pct*0.879)} 87.9" stroke-linecap="round" transform="rotate(-90 18 18)"/><text x="18" y="22" text-anchor="middle" font-size="8" fill="var(--color-text-primary)" font-weight="500">${pct}%</text></svg>`;
-    const dt = r.date?r.date.split('-').reverse().join('/'):'';
-    return `<div class="report-item" onclick="openDetail(${r.id})">
-      <div class="progress-ring">${circ}</div>
-      <div><div class="ri-title">${r.project}</div><div class="ri-sub">${r.reporter} · ${dt}</div></div>
-      ${badge}
-      <span class="badge badge-info">${r.photos.length} รูป</span>
+  const count = reports.length;
+  document.getElementById('history-count').textContent = `รายงานทั้งหมด ${count} รายการ`;
+  document.getElementById('report-list').innerHTML = reports.slice().reverse().map(r=>{
+    const d = (+r.actual)-(+r.plan);
+    const badge = d>=0?`<span class="badge badge-green">+${d}%</span>`:`<span class="badge badge-amber">${d}%</span>`;
+    const pct = Math.round(+r.actual);
+    const c = 2*Math.PI*14;
+    const dash = Math.round(pct/100*c);
+    const circ = `<svg width="40" height="40" viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="#e2e0d8" stroke-width="3"/><circle cx="20" cy="20" r="14" fill="none" stroke="#1D9E75" stroke-width="3" stroke-dasharray="${dash} ${Math.round(c)}" stroke-linecap="round" transform="rotate(-90 20 20)"/><text x="20" y="24" text-anchor="middle" font-size="9" fill="#2C2C2A" font-weight="600">${pct}%</text></svg>`;
+    const dt = r.date?(r.date+'').split('T')[0]:'';
+    return `<div class="report-item" onclick="openDetail('${r.id}')">
+      <div class="ring-wrap">${circ}</div>
+      <div><div style="font-size:13px;font-weight:500">${r.project||''}</div><div class="ri-meta">${r.reporter||''} · ${dt}</div></div>
+      <div class="ri-actions">${badge}</div>
     </div>`;
   }).join('');
-  updateStats();
 }
 
 function updateStats(){
+  if(!reports.length) return;
   document.getElementById('st-total').textContent = reports.length;
-  const avg = reports.reduce((s,r)=>s+r.actual,0)/reports.length;
+  const avg = reports.reduce((s,r)=>s+(+r.actual),0)/reports.length;
   document.getElementById('st-avg').textContent = Math.round(avg)+'%';
-  document.getElementById('st-behind').textContent = reports.filter(r=>r.actual<r.plan).length;
-  document.getElementById('st-photos').textContent = reports.reduce((s,r)=>s+r.photos.length,0);
+  document.getElementById('st-behind').textContent = reports.filter(r=>(+r.actual)<(+r.plan)).length;
+  const latest = reports.slice().sort((a,b)=>new Date(b.date)-new Date(a.date))[0];
+  document.getElementById('st-days').textContent = latest?.date?(latest.date+'').split('T')[0]:'-';
 }
 
-let scurveChart, barChart;
+// CHARTS
 function renderCharts(){
   updateStats();
-  const labels = reports.map(r=>r.date?r.date.split('-').slice(1).reverse().join('/'):'-').reverse();
-  const actuals = reports.map(r=>r.actual).reverse();
-  const plans = reports.map(r=>r.plan).reverse();
-
+  const sorted = reports.slice().sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const labels = sorted.map(r=>(r.date+'').split('T')[0]);
+  const actuals = sorted.map(r=>+r.actual);
+  const plans = sorted.map(r=>+r.plan);
   if(scurveChart) scurveChart.destroy();
   scurveChart = new Chart(document.getElementById('scurve-chart'),{
     type:'line',
     data:{labels,datasets:[
-      {label:'ผลงานจริง (Actual)',data:actuals,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.08)',fill:true,tension:0.4,pointBackgroundColor:'#1D9E75',pointRadius:4},
-      {label:'แผนงาน (Plan)',data:plans,borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,0.05)',fill:true,tension:0.4,pointBackgroundColor:'#378ADD',pointRadius:4,borderDash:[6,3]}
+      {label:'Actual',data:actuals,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.07)',fill:true,tension:0.4,pointBackgroundColor:'#1D9E75',pointRadius:4},
+      {label:'Plan',data:plans,borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,0.04)',fill:true,tension:0.4,pointBackgroundColor:'#185FA5',pointRadius:4,borderDash:[6,3]}
     ]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:12}}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(128,128,128,0.1)'}},x:{grid:{color:'rgba(128,128,128,0.1)'}}}}
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:12}}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(0,0,0,0.05)'}},x:{ticks:{font:{size:11}}}}}
   });
-
-  const projects = [...new Set(reports.map(r=>r.project))];
-  const latestActual = projects.map(p=>{const r=reports.find(x=>x.project===p);return r?r.actual:0;});
-  const latestPlan = projects.map(p=>{const r=reports.find(x=>x.project===p);return r?r.plan:0;});
-  const shortNames = projects.map(p=>p.replace('โครงการ','').replace('ก่อสร้าง','').trim().slice(0,22));
-
+  const projs = [...new Set(reports.map(r=>r.project))];
+  const latestA = projs.map(p=>{const rs=reports.filter(x=>x.project===p).sort((a,b)=>new Date(b.date)-new Date(a.date));return rs.length?+rs[0].actual:0;});
+  const latestP = projs.map(p=>{const rs=reports.filter(x=>x.project===p).sort((a,b)=>new Date(b.date)-new Date(a.date));return rs.length?+rs[0].plan:0;});
   if(barChart) barChart.destroy();
   barChart = new Chart(document.getElementById('bar-chart'),{
     type:'bar',
-    data:{labels:shortNames,datasets:[
-      {label:'Actual',data:latestActual,backgroundColor:'#1D9E75',borderRadius:4},
-      {label:'Plan',data:latestPlan,backgroundColor:'rgba(55,138,221,0.6)',borderRadius:4}
+    data:{labels:projs.map(p=>p.replace('โครงการ','').replace('ก่อสร้าง','').trim().slice(0,20)),datasets:[
+      {label:'Actual',data:latestA,backgroundColor:'#1D9E75',borderRadius:4},
+      {label:'Plan',data:latestP,backgroundColor:'rgba(24,95,165,0.5)',borderRadius:4}
     ]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:12}}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(128,128,128,0.1)'}},x:{ticks:{font:{size:11}}}}}
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:12}}}},scales:{y:{min:0,max:100,ticks:{callback:v=>v+'%'},grid:{color:'rgba(0,0,0,0.05)'}},x:{ticks:{font:{size:11}}}}}
   });
 }
 
+// DETAIL MODAL
 function openDetail(id){
-  const r = reports.find(x=>x.id===id);
+  currentReportId = id;
+  const r = reports.find(x=>String(x.id)===String(id));
   if(!r) return;
-  document.getElementById('modal-title').textContent = r.project;
-  const d = r.actual - r.plan;
-  const devBadge = d>=0?`<span class="badge badge-done">เร็วกว่าแผน +${d}%</span>`:`<span class="badge badge-warn">ช้ากว่าแผน ${d}%</span>`;
+  document.getElementById('modal-title').textContent = r.project||'';
+  const d = (+r.actual)-(+r.plan);
+  const devBadge = d>=0?`<span class="badge badge-green">เร็วกว่าแผน +${d}%</span>`:`<span class="badge badge-amber">ช้ากว่าแผน ${d}%</span>`;
   document.getElementById('modal-body').innerHTML = `
-    <div class="form-row" style="margin-bottom:8px">
-      <div><div style="font-size:11px;color:var(--color-text-secondary)">สัญญา</div><div style="font-size:13px;font-weight:500">${r.contract||'-'}</div></div>
-      <div><div style="font-size:11px;color:var(--color-text-secondary)">วันที่</div><div style="font-size:13px;font-weight:500">${r.date||'-'}</div></div>
+    <div class="form-grid" style="margin-bottom:10px">
+      <div><div style="font-size:11px;color:var(--text3)">สัญญา</div><div style="font-size:13px;font-weight:500">${r.contract||'-'}</div></div>
+      <div><div style="font-size:11px;color:var(--text3)">วันที่</div><div style="font-size:13px;font-weight:500">${(r.date+'').split('T')[0]||'-'}</div></div>
     </div>
-    <div style="display:flex;gap:16px;margin:12px 0;align-items:center">
-      <div style="text-align:center"><div style="font-size:24px;font-weight:500;color:#1D9E75">${r.actual}%</div><div style="font-size:11px;color:var(--color-text-secondary)">Actual</div></div>
-      <div style="text-align:center"><div style="font-size:24px;font-weight:500;color:#378ADD">${r.plan}%</div><div style="font-size:11px;color:var(--color-text-secondary)">Plan</div></div>
+    <div style="display:flex;gap:20px;align-items:center;margin:12px 0">
+      <div style="text-align:center"><div style="font-size:26px;font-weight:600;color:var(--green)">${r.actual}%</div><div style="font-size:11px;color:var(--text3)">Actual</div></div>
+      <div style="text-align:center"><div style="font-size:26px;font-weight:600;color:var(--blue)">${r.plan}%</div><div style="font-size:11px;color:var(--text3)">Plan</div></div>
       ${devBadge}
     </div>
     <hr>
-    <div class="section-label">งานที่ดำเนินการ</div>
+    <div class="sec-label">งานที่ดำเนินการ</div>
     <div style="font-size:13px;line-height:1.7">${r.work||'-'}</div>
-    ${r.issues?`<div class="section-label">ปัญหาและอุปสรรค</div><div style="font-size:13px;line-height:1.7">${r.issues}</div>`:''}
-    ${r.nextPlan?`<div class="section-label">แผนงานต่อไป</div><div style="font-size:13px;line-height:1.7">${r.nextPlan}</div>`:''}
-    ${r.photos.length?`<div class="section-label">รูปถ่าย (${r.photos.length} รูป)</div><div class="detail-photos">${r.photos.map(p=>`<img src="${p.url}" alt="">`).join('')}</div>`:''}
+    ${r.issues?`<div class="sec-label">ปัญหา</div><div style="font-size:13px;line-height:1.7">${r.issues}</div>`:''}
+    ${r.nextPlan?`<div class="sec-label">แผนงานต่อไป</div><div style="font-size:13px;line-height:1.7">${r.nextPlan}</div>`:''}
   `;
-  document.getElementById('ai-summary-box').innerHTML = `<div class="ai-loading"><i class="ti ti-robot" aria-hidden="true"></i> กำลังสรุปรายงาน... <span class="dot-anim"><span style="--i:0">.</span><span style="--i:1">.</span><span style="--i:2">.</span></span></div>`;
-  document.getElementById('detail-modal').classList.add('open');
-  fetchAISummary(r);
+  document.getElementById('del-btn').onclick = ()=>deleteReport(id);
+  document.getElementById('edit-btn').onclick = ()=>editReport(id);
+  document.getElementById('ai-box').innerHTML = `<div style="color:var(--text3);font-size:13px">กำลังสรุป<span class="loading-dots"><span style="--i:0">.</span><span style="--i:1">.</span><span style="--i:2">.</span></span></div>`;
+  document.getElementById('detail-overlay').classList.add('open');
+  fetchAI(r);
 }
 
-async function fetchAISummary(r){
-  const prompt = `สรุปรายงานความก้าวหน้างานก่อสร้าง กฟผ. ดังนี้:
+async function fetchAI(r){
+  try{
+    const res = await fetch(ANTHROPIC_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:`สรุปรายงานความก้าวหน้างานก่อสร้าง กฟผ. ดังนี้:
 โครงการ: ${r.project}
 ผลงานสะสม: ${r.actual}% (แผน: ${r.plan}%)
 งานที่ดำเนินการ: ${r.work}
 ปัญหา: ${r.issues||'ไม่มี'}
 แผนต่อไป: ${r.nextPlan||'-'}
-
-กรุณาสรุปเป็นภาษาไทย 3-4 ประโยค ระบุสถานะโครงการ ความเบี่ยงเบน และข้อแนะนำ`;
-  try{
-    const res = await fetch('https://api.anthropic.com/v1/messages',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+สรุปเป็นภาษาไทย 3 ประโยค: สถานะโครงการ, ความเบี่ยงเบน, ข้อแนะนำ`}]})
     });
     const data = await res.json();
-    const txt = data.content?.find(b=>b.type==='text')?.text || 'ไม่สามารถสรุปได้';
-    document.getElementById('ai-summary-box').innerHTML = `<div class="ai-box"><i class="ti ti-robot" aria-hidden="true" style="color:#1D9E75;margin-right:6px"></i>${txt}</div>`;
-  }catch(e){
-    document.getElementById('ai-summary-box').innerHTML = `<div class="ai-box">ไม่สามารถเชื่อมต่อ AI ได้ในขณะนี้</div>`;
+    const txt = data.content?.find(b=>b.type==='text')?.text||'ไม่สามารถสรุปได้';
+    document.getElementById('ai-box').innerHTML = `<div class="ai-box">🤖 ${txt}</div>`;
+  } catch(e){
+    document.getElementById('ai-box').innerHTML = `<div class="ai-box">ไม่สามารถเชื่อมต่อ AI ได้ในขณะนี้</div>`;
   }
 }
 
-function closeModal(){document.getElementById('detail-modal').classList.remove('open');}
-
-function generatePDFReport(){
-  const now = new Date();
-  const dateStr = `${now.getDate()} ${MONTHS[now.getMonth()]} ${now.getFullYear()+543}`;
-  let rows = reports.map(r=>{
-    const d = r.actual-r.plan;
-    const status = d>=0?'<span style="color:#0F6E56;font-weight:500">ตามแผน</span>':`<span style="color:#854F0B;font-weight:500">ล่าช้า</span>`;
-    return `<tr style="border-bottom:0.5px solid var(--color-border-tertiary)">
-      <td style="padding:8px 6px;font-size:12px">${r.project.replace('โครงการ','').trim()}</td>
-      <td style="padding:8px 6px;text-align:center;font-size:12px">${r.actual}%</td>
-      <td style="padding:8px 6px;text-align:center;font-size:12px">${r.plan}%</td>
-      <td style="padding:8px 6px;text-align:center;font-size:12px">${d>=0?'+':''}${d}%</td>
-      <td style="padding:8px 6px;text-align:center;font-size:12px">${status}</td>
-    </tr>`;
-  }).join('');
-  document.getElementById('pdf-content').innerHTML = `
-    <div style="text-align:center;margin-bottom:1.5rem;border-bottom:2px solid #1D9E75;padding-bottom:1rem">
-      <div style="font-size:16px;font-weight:500">รายงานความก้าวหน้างานก่อสร้าง</div>
-      <div style="font-size:14px;font-weight:500;color:#1D9E75;margin-top:2px">การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.)</div>
-      <div style="font-size:12px;color:var(--color-text-secondary);margin-top:4px">ณ วันที่ ${dateStr}</div>
-    </div>
-    <table style="width:100%;border-collapse:collapse;margin-bottom:1rem">
-      <thead>
-        <tr style="background:var(--color-background-secondary)">
-          <th style="padding:8px 6px;text-align:left;font-size:12px;font-weight:500">โครงการ</th>
-          <th style="padding:8px 6px;text-align:center;font-size:12px;font-weight:500">Actual</th>
-          <th style="padding:8px 6px;text-align:center;font-size:12px;font-weight:500">Plan</th>
-          <th style="padding:8px 6px;text-align:center;font-size:12px;font-weight:500">Deviation</th>
-          <th style="padding:8px 6px;text-align:center;font-size:12px;font-weight:500">สถานะ</th>
-        </tr>
-      </thead>
-      <tbody>${rows}</tbody>
-    </table>
-    <div style="font-size:12px;color:var(--color-text-secondary);margin-top:1rem;line-height:1.8">
-      <b>สรุปภาพรวม:</b> มีโครงการทั้งหมด ${reports.length} โครงการ 
-      ผลงานเฉลี่ย ${Math.round(reports.reduce((s,r)=>s+r.actual,0)/reports.length)}% 
-      โครงการที่ล่าช้ากว่าแผน ${reports.filter(r=>r.actual<r.plan).length} โครงการ
-    </div>
-  `;
-  document.getElementById('pdf-modal').classList.add('open');
+async function deleteReport(id){
+  if(!confirm('ต้องการลบรายงานนี้?')) return;
+  await saveToSheet({id}, 'delete');
+  await loadReports();
+  closeModal('detail-overlay');
+  showToast('ลบรายงานแล้ว');
 }
 
-function printReport(){window.print();}
+function editReport(id){
+  const r = reports.find(x=>String(x.id)===String(id));
+  if(!r) return;
+  closeModal('detail-overlay');
+  switchTab('submit');
+  document.getElementById('inp-project').value = r.project||'';
+  document.getElementById('inp-contract').value = r.contract||'';
+  document.getElementById('inp-date').value = (r.date+'').split('T')[0]||'';
+  document.getElementById('inp-reporter').value = r.reporter||'';
+  document.getElementById('actual-sl').value = r.actual||0;
+  document.getElementById('plan-sl').value = r.plan||0;
+  document.getElementById('inp-work').value = r.work||'';
+  document.getElementById('inp-issues').value = r.issues||'';
+  document.getElementById('inp-plan').value = r.nextPlan||'';
+  updateSlider('actual'); updateSlider('plan');
+  showToast('โหลดข้อมูลเดิมแล้ว แก้ไขและกดส่งรายงาน');
+}
 
-renderHistory();
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// SUMMARY
+function renderSummary(){
+  if(!reports.length){document.getElementById('summary-content').innerHTML='<p style="color:var(--text3);text-align:center;padding:2rem">ยังไม่มีข้อมูลรายงาน</p>';return;}
+  const sorted = reports.slice().sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const projs = [...new Set(reports.map(r=>r.project))];
+  const total = reports.length;
+  const avgA = Math.round(reports.reduce((s,r)=>s+(+r.actual),0)/total);
+  const avgP = Math.round(reports.reduce((s,r)=>s+(+r.plan),0)/total);
+  const latest = sorted[sorted.length-1];
+  const first = sorted[0];
+  const today = new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'});
+
+  let html = `
+  <div class="summary-section">
+    <div style="text-align:center;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:2px solid var(--green)">
+      <div style="font-size:18px;font-weight:600">รายงานสรุปความก้าวหน้างานก่อสร้าง</div>
+      <div style="font-size:15px;color:var(--green);font-weight:500;margin-top:4px">การไฟฟ้าฝ่ายผลิตแห่งประเทศไทย (กฟผ.)</div>
+      <div style="font-size:12px;color:var(--text3);margin-top:4px">ณ วันที่ ${today}</div>
+    </div>
+    <div class="stat-grid" style="margin-bottom:1.5rem">
+      <div class="stat-card"><div class="stat-val">${total}</div><div class="stat-lbl">รายงานทั้งหมด</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--green)">${avgA}%</div><div class="stat-lbl">ผลงานเฉลี่ยสุดท้าย</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--blue)">${avgP}%</div><div class="stat-lbl">แผนงานเฉลี่ย</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:${avgA>=avgP?'var(--green)':'var(--amber)'}">${avgA>=avgP?'ตามแผน':'ล่าช้า'}</div><div class="stat-lbl">สถานะโดยรวม</div></div>
+    </div>
+  </div>
+  <div class="summary-section">
+    <div class="sec-label">สรุปรายโครงการ (ข้อมูลล่าสุด)</div>
+    <table class="summary-table">
+      <thead><tr><th>โครงการ</th><th>Actual %</th><th>Plan %</th><th>เบี่ยงเบน</th><th>สถานะ</th></tr></thead>
+      <tbody>`;
+  projs.forEach(p=>{
+    const rs = reports.filter(x=>x.project===p).sort((a,b)=>new Date(b.date)-new Date(a.date));
+    const r = rs[0];
+    const d = (+r.actual)-(+r.plan);
+    html += `<tr>
+      <td>${p.replace('โครงการ','').replace('ก่อสร้าง','').trim()}</td>
+      <td><strong>${r.actual}%</strong></td>
+      <td>${r.plan}%</td>
+      <td style="color:${d>=0?'var(--green)':'var(--amber)'}">${d>=0?'+':''}${d}%</td>
+      <td><span class="badge ${d>=0?'badge-green':'badge-amber'}">${d>=0?'ตามแผน':'ล่าช้า'}</span></td>
+    </tr>`;
+  });
+  html += `</tbody></table></div>
+  <div class="summary-section">
+    <div class="sec-label">ประวัติการรายงานทั้งหมด (${total} รายการ)</div>
+    <table class="summary-table">
+      <thead><tr><th>วันที่</th><th>โครงการ</th><th>ผู้รายงาน</th><th>Actual</th><th>Plan</th><th>งานที่ทำ</th></tr></thead>
+      <tbody>`;
+  sorted.forEach(r=>{
+    html += `<tr>
+      <td>${(r.date+'').split('T')[0]}</td>
+      <td style="font-size:12px">${(r.project||'').replace('โครงการ','').replace('ก่อสร้าง','').trim().slice(0,20)}</td>
+      <td style="font-size:12px">${r.reporter||''}</td>
+      <td><strong style="color:var(--green)">${r.actual}%</strong></td>
+      <td>${r.plan}%</td>
+      <td style="font-size:12px">${(r.work||'').slice(0,40)}...</td>
+    </tr>`;
+  });
+  html += '</tbody></table></div>';
+  document.getElementById('summary-content').innerHTML = html;
+}
+
+function printSummary(){window.print();}
+
+// Close overlay on background click
+document.querySelectorAll('.overlay').forEach(el=>{
+  el.addEventListener('click',e=>{if(e.target===el)el.classList.remove('open');});
+});
 </script>
 </body>
 </html>
